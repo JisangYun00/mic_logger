@@ -1,0 +1,19 @@
+<launch>
+  <!-- bringup/play.sh 가 부른다. PULSE_SERVER 는 환경 변수로 받는다 (config/mic.env) -->
+  <arg name="bag"/>   <!-- 절대 경로. 노드의 cwd 는 ~/.ros 라 상대 경로는 못 연다 -->
+  <arg name="format" default="mp3"/>
+  <arg name="sample_rate" default="48000"/>
+  <arg name="channels" default="2"/>
+
+  <!-- audio_play 는 dst 가 alsasink 가 아니면 파일로 쓴다 → alsasink + ALSA pulse 장치로 호스트 기본 출력에 보낸다 -->
+  <include file="$(find audio_play)/launch/play.launch">
+    <arg name="device" value="pulse"/>
+    <arg name="format" value="$(arg format)"/>
+    <arg name="sample_rate" value="$(arg sample_rate)"/>
+    <arg name="channels" value="$(arg channels)"/>
+  </include>
+
+  <!-- -d 2: audio_play 가 구독할 시간. required: bag 이 끝나면 launch 전체를 닫는다 ("REQUIRED process died" 는 정상) -->
+  <node pkg="rosbag" type="play" name="mic_play" output="screen" required="true"
+        args="-d 2 $(arg bag)"/>
+</launch>

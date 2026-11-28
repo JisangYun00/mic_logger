@@ -1,0 +1,18 @@
+<launch>
+  <!-- bringup/record.sh 가 부른다. PULSE_SERVER, PULSE_SOURCE 는 환경 변수로 받는다 (config/mic.env) -->
+  <arg name="out_dir"/>
+  <arg name="format" default="mp3"/>
+  <arg name="sample_rate" default="48000"/>
+  <arg name="channels" default="2"/>
+
+  <!-- device=pulse: 호스트 PulseAudio 가 마이크를 점유하고 있어 hw:N,0 직접 접근은 "Device busy" -->
+  <include file="$(find audio_capture)/launch/capture.launch">
+    <arg name="device" value="pulse"/>
+    <arg name="format" value="$(arg format)"/>
+    <arg name="sample_rate" value="$(arg sample_rate)"/>
+    <arg name="channels" value="$(arg channels)"/>
+  </include>
+
+  <node pkg="rosbag" type="record" name="mic_record" output="screen"
+        args="-o $(arg out_dir)/mic /audio/audio /audio/audio_info"/>
+</launch>
